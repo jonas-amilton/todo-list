@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Task\StoreTaskRequest;
+use App\Http\Resources\TaskResource;
 use App\Models\Task;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -37,10 +38,10 @@ class TaskController extends Controller
             ->tasks()
             ->create($request->validated());
 
-        return response()->json([
-            'message' => 'Tarefa criada com sucesso',
-            'data' => $task,
-        ], 201);
+        return (new TaskResource($task))
+            ->additional(['message' => 'Tarefa criada com sucesso'])
+            ->response()
+            ->setStatusCode(201);
     }
 
     /**

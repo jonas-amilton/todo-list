@@ -13,7 +13,7 @@ class TaskControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_tasks_can_be_listeds(): void
+    public function test_if_tasks_can_be_listeds(): void
     {
         $user = User::factory()->create();
         Task::factory()->count(2)->for($user)->create();

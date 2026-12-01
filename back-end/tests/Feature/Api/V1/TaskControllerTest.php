@@ -38,4 +38,20 @@ class TaskControllerTest extends TestCase
             ],
         ]);
     }
+
+    public function test_if_can_create_a_task()
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user, 'api')->postJson('/api/v1/tasks', [
+            'title' => 'task 1',
+            'description' => 'lorem ipsum',
+            'status' => 'pending',
+            'priority' => 1,
+            'due_date' => now()->addDays(2)->toISOString(),
+            'position' => 1,
+        ]);
+
+        $response->assertCreated();
+    }
 }

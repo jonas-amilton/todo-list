@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Task\StoreTaskRequest;
+use App\Http\Requests\Task\{StoreTaskRequest, UpdateTaskRequest};
 use App\Http\Resources\TaskResource;
 use App\Models\Task;
-use Illuminate\Http\Request;
-use Illuminate\Http\JsonResponse;
+use Illuminate\Http\{Request, JsonResponse};
 
 class TaskController extends Controller
 {
@@ -62,9 +61,28 @@ class TaskController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateTaskRequest $request, string $id): JsonResponse
     {
-        //
+        $task = Task::find($id);
+
+        if (!$task) {
+            return response()->json([
+                'message' => 'Tarefa não encontrada!',
+            ], 404);
+        }
+
+        if ($request->user()->cannot('update', $task)) {
+            return response()->json([
+                'message' => 'Acesso negado.',
+            ], 403);
+        }
+
+        $task->update($request->validated());
+
+        return (new TaskResource($task))
+            ->additional(['message' => 'Tarefa alterada!'])
+            ->response()
+            ->setStatusCode(200);
     }
 
     /**

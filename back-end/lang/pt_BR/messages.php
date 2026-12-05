@@ -10,4 +10,5 @@ return [
     'task_found' => 'Tarefa encontrada com sucesso',
     'task_updated' => 'Tarefa alterada!',
     'task_deleted' => 'Tarefa deletada!',
+    'task_listed' => 'Tarefas listadas com sucesso.',
 ];

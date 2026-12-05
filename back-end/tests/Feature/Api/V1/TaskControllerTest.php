@@ -34,10 +34,74 @@ class TaskControllerTest extends TestCase
                     'due_date',
                     'completed_at',
                     'position',
-                    'user_id',
                 ],
             ],
+            'message',
         ]);
+    }
+
+    public function test_if_lists_only_authenticated_users_tasks(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        $userTasks = Task::factory()->count(3)->for($user)->create();
+        Task::factory()->count(2)->for($otherUser)->create();
+
+        $response = $this->actingAs($user, 'api')
+            ->getJson('/api/v1/tasks');
+
+        $response->assertOk()
+            ->assertJsonCount(3, 'data')
+            ->assertJsonFragment([
+                'message' => __('messages.task_listed'),
+            ]);
+
+        $returnedIds = collect($response->json('data'))->pluck('id');
+
+        $this->assertEqualsCanonicalizing(
+            $userTasks->pluck('id')->all(),
+            $returnedIds->all()
+        );
+    }
+
+    public function test_if_only_task_owner_can_list_their_tasks(): void
+    {
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        $ownerTasks = Task::factory()->count(2)->for($owner)->create();
+        $otherTasks = Task::factory()->count(3)->for($otherUser)->create();
+
+        $response = $this->actingAs($owner, 'api')
+            ->getJson('/api/v1/tasks');
+
+        $response->assertOk()
+            ->assertJsonCount(2, 'data');
+
+        $returnedIds = collect($response->json('data'))->pluck('id');
+
+        foreach ($ownerTasks as $task) {
+            $this->assertTrue($returnedIds->contains($task->id));
+        }
+
+        foreach ($otherTasks as $task) {
+            $this->assertFalse($returnedIds->contains($task->id));
+        }
+    }
+
+    public function test_if_user_with_no_tasks_receives_empty_list(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        Task::factory()->count(3)->for($otherUser)->create();
+
+        $response = $this->actingAs($user, 'api')
+            ->getJson('/api/v1/tasks');
+
+        $response->assertOk()
+            ->assertJsonCount(0, 'data');
     }
 
     // store resource

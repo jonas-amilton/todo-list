@@ -14,11 +14,14 @@ class TaskController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $tasks = Task::paginate(10);
+        $tasks = $request->user()->tasks()->paginate(10);
 
-        return response()->json($tasks);
+        return TaskResource::collection($tasks)
+            ->additional(['message' => __('messages.task_listed')])
+            ->response()
+            ->setStatusCode(200);
     }
 
     /**

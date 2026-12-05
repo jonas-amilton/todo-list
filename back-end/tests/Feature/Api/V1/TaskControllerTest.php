@@ -145,4 +145,44 @@ class TaskControllerTest extends TestCase
                 'message' => 'Tarefa não encontrada!',
             ]);
     }
+
+    // destroy resource
+    public function test_if_destroy_a_task(): void
+    {
+        $user = User::factory()->create();
+        $task = Task::factory()->for($user)->create();
+
+        $response = $this->actingAs($user, 'api')
+            ->deleteJson("/api/v1/tasks/{$task->id}");
+
+        $response->assertOk()
+            ->assertJsonFragment([
+                'message' => 'Tarefa deletada!'
+            ]);
+    }
+
+    public function test_if_cannot_destroy_another_users_task(): void
+    {
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $task = Task::factory()->for($owner)->create();
+
+        $response = $this->actingAs($otherUser, 'api')
+            ->deleteJson("/api/v1/tasks/{$task->id}");
+
+        $response->assertForbidden();
+    }
+
+    public function test_if_cannot_destroy_non_existent_task(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user, 'api')
+            ->deleteJson('/api/v1/tasks/999');
+
+        $response->assertNotFound()
+            ->assertJsonFragment([
+                'message' => 'Tarefa não encontrada!',
+            ]);
+    }
 }

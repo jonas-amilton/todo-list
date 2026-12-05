@@ -39,9 +39,24 @@ class TaskController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Request $request, string $id)
     {
-        //
+        if (!$task = Task::find($id)) {
+            return response()->json([
+                'message' => 'Tarefa não encontrada!'
+            ], 404);
+        }
+
+        if ($request->user()->cannot('view', $task)) {
+            return response()->json([
+                'message' => 'Acesso negado.',
+            ], 403);
+        }
+
+        return (new TaskResource($task))
+            ->additional(['message' => 'Tarefa encontrada com sucesso'])
+            ->response()
+            ->setStatusCode(200);
     }
 
     /**

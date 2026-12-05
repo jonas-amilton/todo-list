@@ -41,7 +41,7 @@ class TaskControllerTest extends TestCase
     }
 
     // store resource
-    public function test_if_can_create_a_task()
+    public function test_if_can_create_a_task(): void
     {
         $user = User::factory()->create();
 
@@ -58,7 +58,7 @@ class TaskControllerTest extends TestCase
     }
 
     // show resource
-    public function test_if_show_a_task()
+    public function test_if_show_a_task(): void
     {
         $user = User::factory()->create();
         $task = Task::factory()->for($user)->create();
@@ -72,7 +72,7 @@ class TaskControllerTest extends TestCase
             ]);
     }
 
-    public function test_if_not_found_a_task()
+    public function test_if_not_found_a_task(): void
     {
         $user = User::factory()->create();
         $response = $this->actingAs($user, 'api')->getJson("/api/v1/tasks/999");
@@ -83,7 +83,7 @@ class TaskControllerTest extends TestCase
         ]);
     }
 
-    public function test_if_cannot_view_another_users_task()
+    public function test_if_cannot_view_another_users_task(): void
     {
         $owner = User::factory()->create();
         $otherUser = User::factory()->create();

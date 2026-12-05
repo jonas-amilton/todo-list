@@ -54,4 +54,41 @@ class TaskControllerTest extends TestCase
 
         $response->assertCreated();
     }
+
+    // show resource
+    public function test_if_show_a_task()
+    {
+        $user = User::factory()->create();
+        $task = Task::factory()->for($user)->create();
+
+        $response = $this->actingAs($user, 'api')->getJson("/api/v1/tasks/{$task->id}");
+
+        $response->assertOk()
+            ->assertJsonFragment([
+                'id' => $task->id,
+                'message' => 'Tarefa encontrada com sucesso',
+            ]);
+    }
+
+    public function test_if_not_found_a_task()
+    {
+        $user = User::factory()->create();
+        $response = $this->actingAs($user, 'api')->getJson("/api/v1/tasks/999");
+
+        $response->assertNotFound();
+        $response->assertJsonFragment([
+            'message' => 'Tarefa não encontrada!'
+        ]);
+    }
+
+    public function test_if_cannot_view_another_users_task()
+    {
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $task = Task::factory()->for($owner)->create();
+
+        $response = $this->actingAs($otherUser, 'api')->getJson("/api/v1/tasks/{$task->id}");
+
+        $response->assertForbidden();
+    }
 }

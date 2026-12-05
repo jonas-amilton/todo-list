@@ -9,6 +9,7 @@ use PHPOpenSourceSaver\JWTAuth\Exceptions\JWTException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Auth\Access\AuthorizationException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -38,14 +39,18 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(fn() => true);
 
         $exceptions->render(function (NotFoundHttpException $e, Request $request) {
-            return response()->json(['message' => 'Route not found.'], 404);
+            return response()->json(['message' => __('messages.route_not_found')], 404);
         });
 
         $exceptions->render(function (AuthenticationException $e, Request $request) {
-            return response()->json(['message' => $e->getMessage() ?: 'Not authenticated.'], 401);
+            return response()->json(['message' => $e->getMessage() ?: __('messages.unauthenticated')], 401);
         });
 
         $exceptions->render(function (JWTException $e, Request $request) {
-            return response()->json(['message' => 'Token invalid, expired, or missing.'], 401);
+            return response()->json(['message' => __('messages.token_invalid')], 401);
+        });
+
+        $exceptions->render(function (AuthorizationException $e, Request $request) {
+            return response()->json(['message' => __('messages.forbidden')], 403);
         });
     })->create();

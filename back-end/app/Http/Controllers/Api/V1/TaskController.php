@@ -7,6 +7,7 @@ use App\Http\Requests\Task\{StoreTaskRequest, UpdateTaskRequest};
 use App\Http\Resources\TaskResource;
 use App\Models\Task;
 use Illuminate\Http\{Request, JsonResponse};
+use Illuminate\Support\Facades\Gate;
 
 class TaskController extends Controller
 {
@@ -30,7 +31,7 @@ class TaskController extends Controller
             ->create($request->validated());
 
         return (new TaskResource($task))
-            ->additional(['message' => 'Tarefa criada com sucesso'])
+            ->additional(['message' => __('messages.task_created')])
             ->response()
             ->setStatusCode(201);
     }
@@ -40,20 +41,15 @@ class TaskController extends Controller
      */
     public function show(Request $request, string $id): JsonResponse
     {
-        if (!$task = Task::find($id)) {
-            return response()->json([
-                'message' => 'Tarefa não encontrada!'
-            ], 404);
-        }
+        $task = $this->findTask($id);
 
-        if ($request->user()->cannot('view', $task)) {
-            return response()->json([
-                'message' => 'Acesso negado.',
-            ], 403);
-        }
+        if ($task instanceof JsonResponse)
+            return $task;
+
+        Gate::authorize('view', $task);
 
         return (new TaskResource($task))
-            ->additional(['message' => 'Tarefa encontrada com sucesso'])
+            ->additional(['message' => __('messages.task_found')])
             ->response()
             ->setStatusCode(200);
     }
@@ -63,24 +59,17 @@ class TaskController extends Controller
      */
     public function update(UpdateTaskRequest $request, string $id): JsonResponse
     {
-        $task = Task::find($id);
+        $task = $this->findTask($id);
 
-        if (!$task) {
-            return response()->json([
-                'message' => 'Tarefa não encontrada!',
-            ], 404);
-        }
+        if ($task instanceof JsonResponse)
+            return $task;
 
-        if ($request->user()->cannot('update', $task)) {
-            return response()->json([
-                'message' => 'Acesso negado.',
-            ], 403);
-        }
+        Gate::authorize('update', $task);
 
         $task->update($request->validated());
 
         return (new TaskResource($task))
-            ->additional(['message' => 'Tarefa alterada!'])
+            ->additional(['message' => __('messages.task_updated')])
             ->response()
             ->setStatusCode(200);
     }
@@ -90,25 +79,25 @@ class TaskController extends Controller
      */
     public function destroy(Request $request, string $id)
     {
-        $task = Task::find($id);
+        $task = $this->findTask($id);
 
-        if (!$task) {
-            return response()->json([
-                'message' => 'Tarefa não encontrada!',
-            ], 404);
-        }
+        if ($task instanceof JsonResponse)
+            return $task;
 
-        if ($request->user()->cannot('delete', $task)) {
-            return response()->json([
-                'message' => 'Acesso negado.',
-            ], 403);
-        }
+        Gate::authorize('delete', $task);
 
         $task->delete();
 
         return (new TaskResource($task))
-            ->additional(['message' => 'Tarefa deletada!'])
+            ->additional(['message' => __('messages.task_deleted')])
             ->response()
             ->setStatusCode(200);
+    }
+
+    private function findTask(string $id): Task|JsonResponse
+    {
+        return Task::find($id) ?? response()->json([
+            'message' => __('messages.task_not_found'),
+        ], 404);
     }
 }

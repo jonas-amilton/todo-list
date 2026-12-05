@@ -93,4 +93,56 @@ class TaskControllerTest extends TestCase
 
         $response->assertForbidden();
     }
+
+    // update resource
+    public function test_if_update_a_task(): void
+    {
+        $user = User::factory()->create();
+        $task = Task::factory()->for($user)->create();
+
+        $response = $this->actingAs($user, 'api')
+            ->putJson("/api/v1/tasks/{$task->id}", [
+                'title' => 'Lorem ipsum',
+            ]);
+
+        $response->assertOk()
+            ->assertJsonFragment([
+                'message' => 'Tarefa alterada!',
+                'title' => 'Lorem ipsum',
+            ]);
+
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'title' => 'Lorem ipsum',
+        ]);
+    }
+
+    public function test_if_cannot_update_another_users_task(): void
+    {
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $task = Task::factory()->for($owner)->create();
+
+        $response = $this->actingAs($otherUser, 'api')
+            ->putJson("/api/v1/tasks/{$task->id}", [
+                'title' => 'Lorem ipsum',
+            ]);
+
+        $response->assertForbidden();
+    }
+
+    public function test_if_cannot_update_non_existent_task(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user, 'api')
+            ->putJson('/api/v1/tasks/999', [
+                'title' => 'Lorem ipsum',
+            ]);
+
+        $response->assertNotFound()
+            ->assertJsonFragment([
+                'message' => 'Tarefa não encontrada!',
+            ]);
+    }
 }

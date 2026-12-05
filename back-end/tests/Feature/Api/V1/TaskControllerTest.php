@@ -13,6 +13,7 @@ class TaskControllerTest extends TestCase
 {
     use RefreshDatabase;
 
+    // index resource
     public function test_if_tasks_can_be_listeds(): void
     {
         $user = User::factory()->create();
@@ -39,6 +40,7 @@ class TaskControllerTest extends TestCase
         ]);
     }
 
+    // store resource
     public function test_if_can_create_a_task()
     {
         $user = User::factory()->create();

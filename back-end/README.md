@@ -1,58 +1,120 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Lista de Tarefas — API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST em Laravel 13 com autenticação JWT e documentação OpenAPI.
 
-## About Laravel
+## Stack
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.3+ / Laravel 13
+- PostgreSQL
+- JWT (`php-open-source-saver/jwt-auth`)
+- OpenAPI via Scramble (`/docs`)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Requisitos
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.3+, Composer e PostgreSQL
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Instalação
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Crie o banco `Laravel_api_starter_kit_db` e ajuste `DB_*` no `.env`. Depois:
 
-## Contributing
+```bash
+php artisan key:generate
+php artisan jwt:secret
+php artisan migrate --seed
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+API em `http://127.0.0.1:8000`. Os comandos `key:generate` e `jwt:secret` preenchem `APP_KEY` e `JWT_SECRET`.
 
-## Code of Conduct
+Atalhos:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- `composer run setup` — instala, gera chaves e migra (não roda seed; use `php artisan db:seed` depois).
+- `composer run dev` — sobe `serve`, `queue:listen` e `pail` juntos.
 
-## Security Vulnerabilities
+## Usuário de teste
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Após `migrate --seed`:
 
-## License
+- **E-mail:** `test@example.com`
+- **Senha:** `password`
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Autenticação
+
+Login:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/auth/login \
+  -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"test@example.com","password":"password"}'
+```
+
+Resposta:
+
+```json
+{
+  "user": { "id": 1, "name": "Test User", "email": "test@example.com" },
+  "access_token": "eyJ...",
+  "token_type": "Bearer",
+  "expires_in": 3600
+}
+```
+
+Envie o token nas rotas protegidas:
+
+```
+Authorization: Bearer <access_token>
+```
+
+O JWT expira em 60 minutos (`JWT_TTL`), com refresh de 14 dias (`JWT_REFRESH_TTL`) e blacklist ativa.
+
+| Método | Rota                    | Auth | Descrição                    |
+| ------ | ----------------------- | ---- | ---------------------------- |
+| POST   | `/api/v1/auth/register` | não  | Cria usuário (201)           |
+| POST   | `/api/v1/auth/login`    | não  | Retorna o token              |
+| POST   | `/api/v1/auth/refresh`  | sim  | Renova o token               |
+| GET    | `/api/v1/auth/me`       | sim  | Usuário autenticado          |
+| POST   | `/api/v1/auth/logout`   | sim  | Invalida o token (blacklist) |
+
+## Tarefas
+
+Todas exigem `Authorization: Bearer <access_token>`.
+
+| Método | Rota                 | Descrição                      |
+| ------ | -------------------- | ------------------------------ |
+| GET    | `/api/v1/tasks`      | Lista paginada (10 por página) |
+| POST   | `/api/v1/tasks`      | Cria tarefa (201)              |
+| GET    | `/api/v1/tasks/{id}` | Detalha uma tarefa             |
+| PUT    | `/api/v1/tasks/{id}` | Atualiza (também aceita PATCH) |
+| DELETE | `/api/v1/tasks/{id}` | Remove                         |
+
+Campos: `title` (obrigatório, máx. 200), `description`, `status` (`pending`, `in_progress`, `completed`), `priority` (inteiro ≥ 0), `position` (inteiro ≥ 1) e `due_date` (data). Na criação, `title`, `status`, `priority` e `position` são obrigatórios; na atualização, todos são opcionais.
+
+## Erros
+
+- `401` — token ausente/inválido ou credenciais erradas
+- `403` — tarefa de outro usuário
+- `404` — recurso não encontrado
+- `422` — validação: `{ "message": "...", "errors": { "campo": ["..."] } }`
+
+## Documentação
+
+- `GET /docs` — interface do Scramble
+- `GET /docs.json` — especificação OpenAPI
+- `GET /` e `GET /api` — metadados da API
+- `GET /up` — health check
+
+## Front-end
+
+O front espera a API em `http://127.0.0.1:8000/api/v1` (`VITE_API_URL`). O CORS libera `http://localhost:5173` por padrão; ajuste `CORS_ALLOWED_ORIGINS` se usar outra porta/origem.
+
+## Testes
+
+```bash
+php artisan test   # PHPUnit com SQLite em memória
+```

@@ -42,7 +42,7 @@ class TaskController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Request $request, string $id): JsonResponse
+    public function show(string $id): JsonResponse
     {
         $task = $this->findTask($id);
 
@@ -80,7 +80,7 @@ class TaskController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request, string $id)
+    public function destroy(string $id)
     {
         $task = $this->findTask($id);
 

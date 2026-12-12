@@ -22,8 +22,3 @@ export interface LoginResponse {
   expires_in: number;
   user: AuthUser;
 }
-
-export interface ValidationErrorResponse {
-  message: string;
-  errors?: Record<string, string[]>;
-}

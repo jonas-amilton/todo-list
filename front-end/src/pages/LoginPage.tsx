@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { parseApiError } from "../api/parseApiError";
 import { AuthLayout } from "../components/AuthLayout";
@@ -87,6 +87,16 @@ export function LoginPage() {
           {submitting ? "Entrando..." : "Entrar"}
         </button>
       </form>
+
+      <p className="mt-5 text-center text-sm text-slate-600">
+        Não tem conta?{" "}
+        <Link
+          to="/register"
+          className="font-semibold text-blue-600 hover:underline"
+        >
+          Criar conta
+        </Link>
+      </p>
     </AuthLayout>
   );
 }

@@ -7,7 +7,11 @@ import {
 } from 'react';
 import { authService } from '../services/authService';
 import { AuthContext } from './authContextInstance';
-import type { AuthUser, LoginCredentials } from '../types/auth';
+import type {
+  AuthUser,
+  LoginCredentials,
+  RegisterCredentials,
+} from '../types/auth';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -41,6 +45,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsAuthenticated(true);
   }, []);
 
+  const register = useCallback(async (credentials: RegisterCredentials) => {
+    const response = await authService.register(credentials);
+
+    setUser(response.user);
+    setIsAuthenticated(true);
+  }, []);
+
   const logout = useCallback(async () => {
     await authService.logout();
 
@@ -49,8 +60,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, isAuthenticated, login, logout }),
-    [user, isAuthenticated, login, logout],
+    () => ({ user, isAuthenticated, login, register, logout }),
+    [user, isAuthenticated, login, register, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

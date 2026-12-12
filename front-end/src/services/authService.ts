@@ -1,15 +1,35 @@
 import { api, TOKEN_KEY } from '../api/axios';
-import type { AuthUser, LoginCredentials, LoginResponse } from '../types/auth';
+import type {
+  AuthUser,
+  LoginCredentials,
+  LoginResponse,
+  RegisterCredentials,
+} from '../types/auth';
+
+function persistSession(response: LoginResponse): LoginResponse {
+  if (!response.access_token) {
+    throw new Error('Resposta de autenticação sem token.');
+  }
+
+  localStorage.setItem(TOKEN_KEY, response.access_token);
+
+  return response;
+}
 
 export const authService = {
   async login(credentials: LoginCredentials): Promise<LoginResponse> {
     const { data } = await api.post<LoginResponse>('/auth/login', credentials);
 
-    if (!data.access_token) throw new Error('Resposta de login sem token.');
+    return persistSession(data);
+  },
 
-    localStorage.setItem(TOKEN_KEY, data.access_token);
+  async register(credentials: RegisterCredentials): Promise<LoginResponse> {
+    const { data } = await api.post<LoginResponse>(
+      '/auth/register',
+      credentials
+    );
 
-    return data;
+    return persistSession(data);
   },
 
   async me(): Promise<AuthUser> {
@@ -19,7 +39,11 @@ export const authService = {
   },
 
   async logout(): Promise<void> {
-    await api.post('/auth/logout').catch(() => undefined);
+    try {
+      await api.post('/auth/logout');
+    } catch {
+      // a sessão local deve encerrar mesmo se o servidor falhar
+    }
 
     localStorage.removeItem(TOKEN_KEY);
   },

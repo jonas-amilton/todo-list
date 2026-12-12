@@ -1,7 +1,5 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios';
 
-export const TOKEN_KEY = '@TodoApp:token';
-
 const baseURL = import.meta.env.VITE_API_URL;
 
 export const api = axios.create({
@@ -23,38 +21,21 @@ const authRoutesWithoutRefresh = [
   '/auth/logout',
 ];
 
-let refreshPromise: Promise<string> | null = null;
+let refreshPromise: Promise<void> | null = null;
 
 function redirectToLogin(): void {
-  localStorage.removeItem(TOKEN_KEY);
-
   if (window.location.pathname !== '/login') {
     window.location.href = '/login';
   }
 }
 
-async function refreshAccessToken(): Promise<string> {
-  const token = localStorage.getItem(TOKEN_KEY);
-
-  if (!token) throw new Error('Sessão expirada.');
-
+async function refreshAccessToken(): Promise<void> {
   if (!refreshPromise) {
     refreshPromise = axios
-      .post<{ access_token: string }>(`${baseURL}/auth/refresh`, null, {
-        headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+      .post(`${baseURL}/auth/refresh`, null, {
+        headers: { Accept: 'application/json' },
       })
-      .then(({ data }) => {
-        if (!data.access_token) {
-          throw new Error('Resposta de refresh sem token.');
-        }
-
-        localStorage.setItem(TOKEN_KEY, data.access_token);
-
-        return data.access_token;
-      })
+      .then(() => undefined)
       .finally(() => {
         refreshPromise = null;
       });
@@ -62,16 +43,6 @@ async function refreshAccessToken(): Promise<string> {
 
   return refreshPromise;
 }
-
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem(TOKEN_KEY);
-
-  if (token && config.headers) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-
-  return config;
-});
 
 api.interceptors.response.use(
   (response) => response,
@@ -86,9 +57,7 @@ api.interceptors.response.use(
       config._retry = true;
 
       try {
-        const token = await refreshAccessToken();
-
-        config.headers.Authorization = `Bearer ${token}`;
+        await refreshAccessToken();
 
         return api(config);
       } catch {

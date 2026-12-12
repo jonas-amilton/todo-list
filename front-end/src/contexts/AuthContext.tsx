@@ -15,22 +15,28 @@ import type {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() =>
-    Boolean(authService.getToken())
-  );
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (!authService.getToken()) return;
-
     let active = true;
 
     authService
       .me()
       .then((loadedUser) => {
-        if (active) setUser(loadedUser);
+        if (!active) return;
+
+        setUser(loadedUser);
+        setIsAuthenticated(true);
       })
       .catch(() => {
-        if (active && !authService.getToken()) setIsAuthenticated(false);
+        if (!active) return;
+
+        setUser(null);
+        setIsAuthenticated(false);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
       });
 
     return () => {
@@ -60,8 +66,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, isAuthenticated, login, register, logout }),
-    [user, isAuthenticated, login, register, logout],
+    () => ({ user, isAuthenticated, isLoading, login, register, logout }),
+    [user, isAuthenticated, isLoading, login, register, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

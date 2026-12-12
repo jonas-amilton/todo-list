@@ -11,7 +11,7 @@ class AuthTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_user_can_register_and_receive_jwt(): void
+    public function test_user_can_register_and_receive_auth_cookie(): void
     {
         $response = $this->postJson('/api/v1/auth/register', [
             'name' => 'Jonas Silva',
@@ -23,15 +23,21 @@ class AuthTest extends TestCase
         $response->assertCreated()
             ->assertJsonStructure([
                 'user' => ['id', 'name', 'email', 'created_at'],
-                'access_token',
-                'token_type',
-                'expires_in',
             ]);
+
+        $this->assertArrayNotHasKey('access_token', $response->json());
+
+        $cookie = $response->getCookie('token', false);
+
+        $this->assertNotNull($cookie);
+        $this->assertNotEmpty($cookie->getValue());
+        $this->assertTrue($cookie->isHttpOnly());
+        $this->assertSame('lax', $cookie->getSameSite());
 
         $this->assertDatabaseHas('users', ['email' => 'jonas@example.com']);
     }
 
-    public function test_user_can_login_and_access_protected_route(): void
+    public function test_user_can_login_and_access_protected_route_with_cookie(): void
     {
         User::factory()->create([
             'email' => 'jonas@example.com',
@@ -44,9 +50,15 @@ class AuthTest extends TestCase
         ]);
 
         $login->assertOk();
-        $token = $login->json('access_token');
 
-        $this->withToken($token)
+        $this->assertArrayNotHasKey('access_token', $login->json());
+
+        $cookie = $login->getCookie('token', false);
+
+        $this->assertNotNull($cookie);
+        $this->assertTrue($cookie->isHttpOnly());
+
+        $this->withCredentials()->withUnencryptedCookie('token', $cookie->getValue())
             ->getJson('/api/v1/auth/me')
             ->assertOk()
             ->assertJsonPath('user.email', 'jonas@example.com');
@@ -65,23 +77,23 @@ class AuthTest extends TestCase
         ])->assertUnauthorized();
     }
 
-    public function test_user_can_refresh_token_and_old_token_is_blacklisted(): void
+    public function test_user_can_refresh_token_and_receive_a_new_cookie(): void
     {
         $user = User::factory()->create();
         $oldToken = JWTAuth::fromUser($user);
-
-        $refresh = $this->withToken($oldToken)
-            ->postJson('/api/v1/auth/refresh');
-
-        $refresh->assertOk()
-            ->assertJsonStructure(['access_token', 'token_type', 'expires_in']);
-
-        $newToken = $refresh->json('access_token');
-        $this->assertNotEquals($oldToken, $newToken);
-
         JWTAuth::unsetToken();
 
-        $this->withToken($newToken)
+        $refresh = $this->withCredentials()->withUnencryptedCookie('token', $oldToken)
+            ->postJson('/api/v1/auth/refresh');
+
+        $refresh->assertOk();
+
+        $cookie = $refresh->getCookie('token', false);
+
+        $this->assertNotNull($cookie);
+        $this->assertNotSame($oldToken, $cookie->getValue());
+
+        $this->withCredentials()->withUnencryptedCookie('token', $cookie->getValue())
             ->getJson('/api/v1/auth/me')
             ->assertOk();
     }
@@ -90,14 +102,19 @@ class AuthTest extends TestCase
     {
         $user = User::factory()->create();
         $token = JWTAuth::fromUser($user);
-
-        $this->withToken($token)
-            ->postJson('/api/v1/auth/logout')
-            ->assertOk();
-
         JWTAuth::unsetToken();
 
-        $this->withToken($token)
+        $logout = $this->withCredentials()->withUnencryptedCookie('token', $token)
+            ->postJson('/api/v1/auth/logout');
+
+        $logout->assertOk();
+
+        $cookie = $logout->getCookie('token', false);
+
+        $this->assertNotNull($cookie);
+        $this->assertTrue($cookie->isCleared());
+
+        $this->withCredentials()->withUnencryptedCookie('token', $token)
             ->getJson('/api/v1/auth/me')
             ->assertUnauthorized();
     }

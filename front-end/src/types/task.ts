@@ -17,6 +17,5 @@ export interface TaskPayload {
   description: string | null;
   status: TaskStatus;
   priority: number;
-  position: number;
   due_date: string | null;
 }

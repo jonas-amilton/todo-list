@@ -25,7 +25,6 @@ export function TaskFormPage() {
   const [description, setDescription] = useState('');
   const [status, setStatus] = useState<TaskStatus>('pending');
   const [priority, setPriority] = useState('1');
-  const [position, setPosition] = useState('1');
   const [dueDate, setDueDate] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
@@ -47,7 +46,6 @@ export function TaskFormPage() {
         setDescription(task.description ?? '');
         setStatus(task.status);
         setPriority(String(task.priority));
-        setPosition(String(task.position));
         setDueDate(task.due_date ? task.due_date.slice(0, 10) : '');
       })
       .catch(() => {
@@ -73,7 +71,6 @@ export function TaskFormPage() {
       description: description.trim() || null,
       status,
       priority: Number(priority),
-      position: Number(position),
       due_date: dueDate || null,
     };
 
@@ -188,23 +185,6 @@ export function TaskFormPage() {
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
                 min={0}
-                step={1}
-                required
-              />
-            </Field>
-
-            <Field
-              label="Posição"
-              htmlFor="position"
-              error={fieldErrors.position?.[0]}
-            >
-              <input
-                id="position"
-                type="number"
-                className={inputClass}
-                value={position}
-                onChange={(e) => setPosition(e.target.value)}
-                min={1}
                 step={1}
                 required
               />

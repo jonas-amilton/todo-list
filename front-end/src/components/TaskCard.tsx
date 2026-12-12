@@ -33,10 +33,6 @@ export function TaskCard({
             {task.priority}
           </dd>
         </div>
-        <div>
-          <dt className="inline">Posição: </dt>
-          <dd className="inline font-medium text-slate-700">{task.position}</dd>
-        </div>
         {task.due_date && (
           <div>
             <dt className="inline">Vencimento: </dt>

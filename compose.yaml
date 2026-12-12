@@ -15,7 +15,7 @@ services:
 
   backend:
     build:
-      context: ./docker/back-end
+      context: ./docker
     working_dir: /app
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     environment:

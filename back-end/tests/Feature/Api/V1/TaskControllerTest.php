@@ -104,6 +104,25 @@ class TaskControllerTest extends TestCase
             ->assertJsonCount(0, 'data');
     }
 
+    public function test_if_tasks_are_ordered_by_position(): void
+    {
+        $user = User::factory()->create();
+
+        Task::factory()->for($user)->create(['title' => 'Third', 'position' => 3]);
+        Task::factory()->for($user)->create(['title' => 'First', 'position' => 1]);
+        Task::factory()->for($user)->create(['title' => 'Second', 'position' => 2]);
+
+        $response = $this->actingAs($user, 'api')
+            ->getJson('/api/v1/tasks');
+
+        $response->assertOk();
+
+        $this->assertSame(
+            ['First', 'Second', 'Third'],
+            collect($response->json('data'))->pluck('title')->all()
+        );
+    }
+
     // store resource
     public function test_if_can_create_a_task(): void
     {

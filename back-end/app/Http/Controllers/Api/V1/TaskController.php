@@ -16,7 +16,7 @@ class TaskController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $tasks = $request->user()->tasks()->paginate(10);
+        $tasks = $request->user()->tasks()->orderBy('position')->paginate(10);
 
         return TaskResource::collection($tasks)
             ->additional(['message' => __('messages.task_listed')])

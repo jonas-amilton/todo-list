@@ -2,6 +2,9 @@ import { useState, type SubmitEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { parseApiError } from "../api/parseApiError";
+import { AuthLayout } from "../components/AuthLayout";
+import { Field } from "../components/Field";
+import { inputClass, primaryButtonClass } from "../components/ui";
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -37,40 +40,53 @@ export function LoginPage() {
   };
 
   return (
-    <main>
-      <form onSubmit={handleSubmit}>
-        <h1>Entrar</h1>
+    <AuthLayout title="Entrar">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {generalError && (
+          <div
+            role="alert"
+            className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-red-200"
+          >
+            {generalError}
+          </div>
+        )}
 
-        {generalError && <div>{generalError}</div>}
-
-        <div>
-          <label htmlFor="email">E-mail</label>
+        <Field label="E-mail" htmlFor="email" error={fieldErrors.email?.[0]}>
           <input
             id="email"
             type="email"
+            autoComplete="email"
+            className={inputClass}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
           />
-          {fieldErrors.email && <p>{fieldErrors.email[0]}</p>}
-        </div>
+        </Field>
 
-        <div>
-          <label htmlFor="password">Senha</label>
+        <Field
+          label="Senha"
+          htmlFor="password"
+          error={fieldErrors.password?.[0]}
+        >
           <input
             id="password"
             type="password"
+            autoComplete="current-password"
+            className={inputClass}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-          {fieldErrors.password && <p>{fieldErrors.password[0]}</p>}
-        </div>
+        </Field>
 
-        <button type="submit" disabled={submitting}>
+        <button
+          type="submit"
+          className={`${primaryButtonClass} w-full`}
+          disabled={submitting}
+        >
           {submitting ? "Entrando..." : "Entrar"}
         </button>
       </form>
-    </main>
+    </AuthLayout>
   );
 }

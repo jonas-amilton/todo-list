@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { TaskCard } from '../components/TaskCard';
 import { primaryButtonClass, secondaryButtonClass } from '../components/ui';
 import { useTasks } from '../hooks/useTasks';
+import { taskService } from '../services/taskService';
+import type { Task } from '../types/task';
 
 const panelClass =
   'rounded-xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200';
@@ -13,9 +16,32 @@ export function TasksPage() {
     Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
 
   const { tasks, meta, loading, error, reload } = useTasks(page);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const goToPage = (nextPage: number) => {
     setSearchParams(nextPage === 1 ? {} : { page: String(nextPage) });
+  };
+
+  const handleDelete = async (task: Task) => {
+    if (!window.confirm(`Excluir a tarefa "${task.title}"?`)) return;
+
+    setDeletingId(task.id);
+    setActionError(null);
+
+    try {
+      await taskService.remove(task.id);
+
+      if (tasks.length === 1 && page > 1) {
+        goToPage(page - 1);
+      } else {
+        reload();
+      }
+    } catch {
+      setActionError('Não foi possível excluir a tarefa.');
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   return (
@@ -33,6 +59,15 @@ export function TasksPage() {
           Nova tarefa
         </Link>
       </div>
+
+      {actionError && (
+        <div
+          role="alert"
+          className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-red-200"
+        >
+          {actionError}
+        </div>
+      )}
 
       {loading && <p className="text-sm text-slate-500">Carregando tarefas...</p>}
 
@@ -61,7 +96,12 @@ export function TasksPage() {
       {!loading && !error && tasks.length > 0 && (
         <div className="space-y-3">
           {tasks.map((task) => (
-            <TaskCard key={task.id} task={task} />
+            <TaskCard
+              key={task.id}
+              task={task}
+              onDelete={handleDelete}
+              deleting={deletingId === task.id}
+            />
           ))}
         </div>
       )}

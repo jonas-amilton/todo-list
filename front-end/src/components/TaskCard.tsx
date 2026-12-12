@@ -6,7 +6,15 @@ function formatDate(value: string) {
   return new Date(value).toLocaleDateString('pt-BR');
 }
 
-export function TaskCard({ task }: { task: Task }) {
+export function TaskCard({
+  task,
+  onDelete,
+  deleting = false,
+}: {
+  task: Task;
+  onDelete?: (task: Task) => void;
+  deleting?: boolean;
+}) {
   return (
     <article className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -39,13 +47,24 @@ export function TaskCard({ task }: { task: Task }) {
         )}
       </dl>
 
-      <div className="mt-4 border-t border-slate-100 pt-3">
+      <div className="mt-4 flex items-center gap-4 border-t border-slate-100 pt-3">
         <Link
           to={`/tasks/${task.id}/edit`}
           className="text-sm font-medium text-blue-600 hover:underline"
         >
           Editar
         </Link>
+
+        {onDelete && (
+          <button
+            type="button"
+            onClick={() => onDelete(task)}
+            disabled={deleting}
+            className="text-sm font-medium text-red-600 hover:underline disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {deleting ? 'Excluindo...' : 'Excluir'}
+          </button>
+        )}
       </div>
     </article>
   );

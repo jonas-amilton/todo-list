@@ -5,6 +5,7 @@ import { PrivateRoute } from './routes/PrivateRoute';
 import { PublicOnlyRoute } from './routes/PublicOnlyRoute';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { TasksPage } from './pages/TasksPage';
 
 function App() {
   return (
@@ -18,10 +19,7 @@ function App() {
 
           <Route element={<PrivateRoute />}>
             <Route element={<AppLayout />}>
-              <Route
-                path="/tasks"
-                element={<div>Área de tarefas (em breve)</div>}
-              />
+              <Route path="/tasks" element={<TasksPage />} />
             </Route>
           </Route>
 

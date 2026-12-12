@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { StatusBadge } from './StatusBadge';
 import type { Task } from '../types/task';
 
@@ -37,6 +38,15 @@ export function TaskCard({ task }: { task: Task }) {
           </div>
         )}
       </dl>
+
+      <div className="mt-4 border-t border-slate-100 pt-3">
+        <Link
+          to={`/tasks/${task.id}/edit`}
+          className="text-sm font-medium text-blue-600 hover:underline"
+        >
+          Editar
+        </Link>
+      </div>
     </article>
   );
 }

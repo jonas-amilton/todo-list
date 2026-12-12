@@ -1,6 +1,6 @@
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { TaskCard } from '../components/TaskCard';
-import { secondaryButtonClass } from '../components/ui';
+import { primaryButtonClass, secondaryButtonClass } from '../components/ui';
 import { useTasks } from '../hooks/useTasks';
 
 const panelClass =
@@ -20,13 +20,18 @@ export function TasksPage() {
 
   return (
     <>
-      <div className="mb-6">
-        <h1 className="text-2xl font-semibold text-slate-900">Tarefas</h1>
-        {meta && (
-          <p className="mt-1 text-sm text-slate-500">
-            {meta.total} {meta.total === 1 ? 'tarefa' : 'tarefas'}
-          </p>
-        )}
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold text-slate-900">Tarefas</h1>
+          {meta && (
+            <p className="mt-1 text-sm text-slate-500">
+              {meta.total} {meta.total === 1 ? 'tarefa' : 'tarefas'}
+            </p>
+          )}
+        </div>
+        <Link to="/tasks/new" className={primaryButtonClass}>
+          Nova tarefa
+        </Link>
       </div>
 
       {loading && <p className="text-sm text-slate-500">Carregando tarefas...</p>}
@@ -47,6 +52,9 @@ export function TasksPage() {
       {!loading && !error && tasks.length === 0 && (
         <div className={panelClass}>
           <p className="text-slate-600">Nenhuma tarefa ainda.</p>
+          <Link to="/tasks/new" className={`${primaryButtonClass} mt-4`}>
+            Criar primeira tarefa
+          </Link>
         </div>
       )}
 

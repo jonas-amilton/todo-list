@@ -45,10 +45,10 @@ Após `migrate --seed`:
 
 ## Autenticação
 
-Login:
+Login (o `curl` grava o cookie):
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/v1/auth/login \
+curl -c cookies.txt -X POST http://127.0.0.1:8000/api/v1/auth/login \
   -H 'Accept: application/json' \
   -H 'Content-Type: application/json' \
   -d '{"email":"test@example.com","password":"password"}'
@@ -58,32 +58,34 @@ Resposta:
 
 ```json
 {
-  "user": { "id": 1, "name": "Test User", "email": "test@example.com" },
-  "access_token": "eyJ...",
-  "token_type": "Bearer",
-  "expires_in": 3600
+  "user": { "id": 1, "name": "Test User", "email": "test@example.com" }
 }
 ```
 
-Envie o token nas rotas protegidas:
+O token vai no cookie `token`, com `HttpOnly`, `SameSite=Lax` e `Path=/`; o JavaScript não consegue lê-lo. Em produção (HTTPS), defina `SESSION_SECURE_COOKIE=true` para marcar o cookie como `Secure`.
 
+Rotas protegidas usam o cookie:
+
+```bash
+curl -b cookies.txt http://127.0.0.1:8000/api/v1/auth/me \
+  -H 'Accept: application/json'
 ```
-Authorization: Bearer <access_token>
-```
 
-O JWT expira em 60 minutos (`JWT_TTL`), com refresh de 14 dias (`JWT_REFRESH_TTL`) e blacklist ativa.
+O header `Authorization: Bearer <token>` continua aceito para clientes sem cookie jar; o token é o valor do `Set-Cookie` do login.
 
-| Método | Rota                    | Auth | Descrição                    |
-| ------ | ----------------------- | ---- | ---------------------------- |
-| POST   | `/api/v1/auth/register` | não  | Cria usuário (201)           |
-| POST   | `/api/v1/auth/login`    | não  | Retorna o token              |
-| POST   | `/api/v1/auth/refresh`  | sim  | Renova o token               |
-| GET    | `/api/v1/auth/me`       | sim  | Usuário autenticado          |
-| POST   | `/api/v1/auth/logout`   | sim  | Invalida o token (blacklist) |
+O JWT expira em 60 minutos (`JWT_TTL`). Em 401, chame `POST /api/v1/auth/refresh` para renovar; o cookie dura a janela de refresh de 14 dias (`JWT_REFRESH_TTL`) e o refresh invalida o token anterior (blacklist).
+
+| Método | Rota                    | Auth | Descrição                      |
+| ------ | ----------------------- | ---- | ------------------------------ |
+| POST   | `/api/v1/auth/register` | não  | Cria usuário (201) e cookie    |
+| POST   | `/api/v1/auth/login`    | não  | Autentica e grava o cookie     |
+| POST   | `/api/v1/auth/refresh`  | sim  | Renova o cookie                |
+| GET    | `/api/v1/auth/me`       | sim  | Usuário autenticado            |
+| POST   | `/api/v1/auth/logout`   | sim  | Invalida o token e apaga o cookie |
 
 ## Tarefas
 
-Todas exigem `Authorization: Bearer <access_token>`.
+Todas exigem o cookie de sessão (ou `Authorization: Bearer <token>`).
 
 | Método | Rota                 | Descrição                      |
 | ------ | -------------------- | ------------------------------ |

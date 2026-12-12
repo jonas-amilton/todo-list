@@ -93,7 +93,7 @@ Todas exigem `Authorization: Bearer <access_token>`.
 | PUT    | `/api/v1/tasks/{id}` | Atualiza (também aceita PATCH) |
 | DELETE | `/api/v1/tasks/{id}` | Remove                         |
 
-Campos: `title` (obrigatório, máx. 200), `description`, `status` (`pending`, `in_progress`, `completed`), `priority` (inteiro ≥ 0), `position` (inteiro ≥ 1) e `due_date` (data). Na criação, `title`, `status`, `priority` e `position` são obrigatórios; na atualização, todos são opcionais.
+Campos: `title` (obrigatório, máx. 200), `description`, `status` (`pending`, `in_progress`, `completed`), `priority` (inteiro ≥ 0) e `due_date` (data). Na criação, `title`, `status` e `priority` são obrigatórios; na atualização, todos são opcionais. `position` é atribuído automaticamente na criação (última posição + 1) e retornado nas respostas; a lista é ordenada por ele.
 
 ## Erros
 

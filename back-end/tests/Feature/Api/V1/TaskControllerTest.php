@@ -134,10 +134,30 @@ class TaskControllerTest extends TestCase
             'status' => 'pending',
             'priority' => 1,
             'due_date' => now()->addDays(2)->toISOString(),
-            'position' => 1,
         ]);
 
-        $response->assertCreated();
+        $response->assertCreated()
+            ->assertJsonPath('data.position', 1);
+    }
+
+    public function test_if_created_tasks_receive_incremental_positions(): void
+    {
+        $user = User::factory()->create();
+
+        $first = $this->actingAs($user, 'api')->postJson('/api/v1/tasks', [
+            'title' => 'task 1',
+            'status' => 'pending',
+            'priority' => 1,
+        ]);
+
+        $second = $this->actingAs($user, 'api')->postJson('/api/v1/tasks', [
+            'title' => 'task 2',
+            'status' => 'pending',
+            'priority' => 1,
+        ]);
+
+        $this->assertSame(1, $first->json('data.position'));
+        $this->assertSame(2, $second->json('data.position'));
     }
 
     // show resource

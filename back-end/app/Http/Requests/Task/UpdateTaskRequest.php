@@ -28,7 +28,6 @@ class UpdateTaskRequest extends FormRequest
             'status' => ['in:pending,in_progress,completed', 'nullable'],
             'priority' => ['nullable', 'integer', 'min:0'],
             'due_date' => ['nullable', 'date'],
-            'position' => ['nullable', 'integer', 'min:1']
         ];
     }
 }

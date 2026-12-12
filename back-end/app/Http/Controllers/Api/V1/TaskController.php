@@ -16,7 +16,7 @@ class TaskController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $tasks = $request->user()->tasks()->orderBy('position')->paginate(10);
+        $tasks = $request->user()->tasks()->orderBy('position')->orderBy('id')->paginate(10);
 
         return TaskResource::collection($tasks)
             ->additional(['message' => __('messages.task_listed')])
@@ -29,9 +29,13 @@ class TaskController extends Controller
      */
     public function store(StoreTaskRequest $request): JsonResponse
     {
-        $task = $request->user()
-            ->tasks()
-            ->create($request->validated());
+        $user = $request->user();
+        $position = ($user->tasks()->max('position') ?? 0) + 1;
+
+        $task = $user->tasks()->create([
+            ...$request->validated(),
+            'position' => $position,
+        ]);
 
         return (new TaskResource($task))
             ->additional(['message' => __('messages.task_created')])

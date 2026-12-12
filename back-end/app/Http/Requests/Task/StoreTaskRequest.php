@@ -28,7 +28,6 @@ class StoreTaskRequest extends FormRequest
             'status' => ['in:pending,in_progress,completed', 'required'],
             'priority' => ['required', 'integer', 'min:0'],
             'due_date' => ['nullable', 'date'],
-            'position' => ['required', 'integer', 'min:1']
         ];
     }
 }

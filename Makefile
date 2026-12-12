@@ -20,6 +20,8 @@ install: ## Instala .env, dependências e chaves (sem subir os serviços)
 	@docker info >/dev/null 2>&1 || { echo "Docker não está rodando."; exit 1; }
 	@test -f back-end/.env || cp back-end/.env.example back-end/.env
 	@test -f front-end/.env || cp front-end/.env.example front-end/.env
+	@# o front chama /api e o Vite proxya para a API (cookie same-origin)
+	@sed -i 's|^VITE_API_URL=.*|VITE_API_URL="/api/v1"|' front-end/.env
 	$(COMPOSE) build
 	$(COMPOSE) run --rm --no-deps backend composer install --no-interaction --prefer-dist
 	$(COMPOSE) run --rm --no-deps frontend npm install --no-audit --no-fund
